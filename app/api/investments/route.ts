@@ -13,8 +13,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { startupId, amount } = await request.json()
-    console.log('Investment request:', { startupId, amount, userId: session.user.id })
+    const { startupId, amount, usePowerup } = await request.json()
+    console.log('Investment request:', { startupId, amount, userId: session.user.id, usePowerup })
 
     if (!startupId || !amount || amount <= 0) {
       return NextResponse.json(
@@ -76,26 +76,39 @@ export async function POST(request: Request) {
     }
 
     // Create investment and update team balance in a transaction
-    const [investment, updatedTeam] = await prisma.$transaction([
-      prisma.investment.create({
+    const result = await prisma.$transaction(async (tx) => {
+      const investment = await tx.investment.create({
         data: {
           amount,
           teamId: team.id,
           startupId,
+          powerupUsed: usePowerup || null,
         },
         include: {
           startup: true,
         },
-      }),
-      prisma.team.update({
-        where: { id: team.id },
-        data: {
-          balance: {
-            decrement: amount,
-          },
+      })
+
+      const teamUpdateData: any = {
+        balance: {
+          decrement: amount,
         },
-      }),
-    ])
+      }
+
+      // Mark power-up as used if TRIPLE_DOWN is used
+      if (usePowerup && usePowerup === 'TRIPLE_DOWN') {
+        teamUpdateData.powerupUsed = true
+      }
+
+      const updatedTeam = await tx.team.update({
+        where: { id: team.id },
+        data: teamUpdateData,
+      })
+
+      return { investment, updatedTeam }
+    })
+
+    const { investment, updatedTeam } = result
 
     console.log('Investment created successfully:', {
       investmentId: investment.id,

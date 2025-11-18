@@ -29,6 +29,8 @@ model Team {
   id            String    @id @default(cuid())
   name          String    @unique
   balance       Float     @default(1000000) // Starting with $1M
+  powerup       PowerUp?  // Assigned randomly at registration
+  powerupUsed   Boolean   @default(false) // Track if power-up has been used
   users         User[]
   investments   Investment[]
   createdAt     DateTime  @default(now())
@@ -40,6 +42,7 @@ model Startup {
   name          String
   description   String
   pitch         String
+  founderFact   String?   // Hidden fact for Founder Background Check power-up
   outcome       Outcome?  @default(PENDING)
   investments   Investment[]
   createdAt     DateTime  @default(now())
@@ -49,6 +52,7 @@ model Startup {
 model Investment {
   id            String    @id @default(cuid())
   amount        Float
+  powerupUsed   PowerUp?  // Track which power-up was used for this investment
   team          Team      @relation(fields: [teamId], references: [id])
   teamId        String
   startup       Startup   @relation(fields: [startupId], references: [id])
@@ -66,4 +70,10 @@ enum Outcome {
   PENDING
   SUCCESS
   FAILURE
+}
+
+enum PowerUp {
+  TRIPLE_DOWN        // 3x returns on success, 3x loss on failure
+  BACKGROUND_CHECK   // Reveal founder fact for current startup
+  ANGEL_INVESTOR    // Receive $100,000 loan
 }

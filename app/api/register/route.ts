@@ -42,13 +42,18 @@ export async function POST(request: Request) {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10)
 
+    // Randomly select a power-up from available power-ups
+    const powerUps = ['TRIPLE_DOWN', 'BACKGROUND_CHECK', 'ANGEL_INVESTOR']
+    const randomPowerUp = powerUps[Math.floor(Math.random() * powerUps.length)]
+
     // Create team and user in a transaction
     const result = await prisma.$transaction(async (tx) => {
-      // Create team
+      // Create team with random power-up
       const team = await tx.team.create({
         data: {
           name: teamName,
           balance: 1000000, // Starting with $1M
+          powerup: randomPowerUp as any,
         },
       })
 

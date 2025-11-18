@@ -73,26 +73,55 @@ export async function PUT(request: Request) {
           data: { outcome }
         })
 
-        // Update team balances for successful investments
+        // Update team balances based on investment outcomes
         if (outcome === 'SUCCESS') {
           for (const investment of startup.investments) {
+            // Check if TRIPLE_DOWN power-up was used
+            let multiplier = FIXED_MULTIPLIER
+            if (investment.powerupUsed === 'TRIPLE_DOWN') {
+              multiplier = 3.0
+            }
+
             await tx.team.update({
               where: { id: investment.teamId },
               data: {
                 balance: {
-                  increment: investment.amount * FIXED_MULTIPLIER
+                  increment: investment.amount * multiplier
                 }
               }
             })
+          }
+        } else if (outcome === 'FAILURE') {
+          // Handle TRIPLE_DOWN power-up failures
+          for (const investment of startup.investments) {
+            if (investment.powerupUsed === 'TRIPLE_DOWN') {
+              // Lose an additional 2x (already lost 1x during investment, so total is 3x)
+              await tx.team.update({
+                where: { id: investment.teamId },
+                data: {
+                  balance: {
+                    decrement: investment.amount * 2.0
+                  }
+                }
+              })
+            }
           }
         }
 
         return {
           startup: updatedStartup,
-          payouts: outcome === 'SUCCESS' ? startup.investments.map((i) => ({
+          payouts: outcome === 'SUCCESS' ? startup.investments.map((i) => {
+            const multiplier = i.powerupUsed === 'TRIPLE_DOWN' ? 3.0 : FIXED_MULTIPLIER
+            return {
+              teamId: i.teamId,
+              amount: i.amount * multiplier,
+              powerupUsed: i.powerupUsed
+            }
+          }) : startup.investments.map((i) => ({
             teamId: i.teamId,
-            amount: i.amount * FIXED_MULTIPLIER
-          })) : []
+            amount: i.powerupUsed === 'TRIPLE_DOWN' ? -(i.amount * 3.0) : 0,
+            powerupUsed: i.powerupUsed
+          }))
         }
       } catch (txError) {
         console.error('Transaction error:', txError)

@@ -20,6 +20,8 @@ export async function GET() {
         id: true,
         name: true,
         balance: true,
+        powerup: true,
+        powerupUsed: true,
       },
     })
 
@@ -36,6 +38,7 @@ export async function GET() {
         id: true,
         amount: true,
         createdAt: true,
+        powerupUsed: true,
         startup: {
           select: {
             name: true,

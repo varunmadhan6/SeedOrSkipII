@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { name, description, pitch } = await request.json()
+    const { name, description, pitch, founderFact } = await request.json()
 
     if (!name || !description || !pitch) {
       return new NextResponse(
@@ -58,7 +58,8 @@ export async function POST(request: Request) {
       data: {
         name,
         description,
-        pitch
+        pitch,
+        founderFact: founderFact || null
       }
     })
 

@@ -42,6 +42,7 @@ export default function AdminDashboard() {
     name: '',
     description: '',
     pitch: '',
+    founderFact: '',
     multiplier: 2.0,
   })
 
@@ -109,7 +110,7 @@ export default function AdminDashboard() {
 
       const data = await response.json()
       setStartups([...startups, data.startup])
-      setNewStartup({ name: '', description: '', pitch: '', multiplier: 2.0 })
+      setNewStartup({ name: '', description: '', pitch: '', founderFact: '', multiplier: 2.0 })
     } catch (error) {
       setError('Failed to create startup')
     }
@@ -264,6 +265,19 @@ export default function AdminDashboard() {
                 className="mt-1 block w-full rounded-md border border-[#10b981]/30 bg-[#0a2618]/80 text-[#e6f7f0] placeholder-[#10b981]/50 focus:outline-none focus:ring-2 focus:ring-[#10b981]/50 focus:border-[#10b981] sm:text-sm"
                 rows={5}
                 required
+              />
+            </div>
+            <div>
+              <label htmlFor="founderFact" className="block text-sm font-medium text-[#a7f3d0]">
+                Founder Fact (for Background Check power-up)
+              </label>
+              <textarea
+                id="founderFact"
+                value={newStartup.founderFact}
+                onChange={(e) => setNewStartup({ ...newStartup, founderFact: e.target.value })}
+                className="mt-1 block w-full rounded-md border border-[#10b981]/30 bg-[#0a2618]/80 text-[#e6f7f0] placeholder-[#10b981]/50 focus:outline-none focus:ring-2 focus:ring-[#10b981]/50 focus:border-[#10b981] sm:text-sm"
+                rows={2}
+                placeholder="Optional: A fun fact about the founder (patent, scandal, etc.)"
               />
             </div>
             <div>
