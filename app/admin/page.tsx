@@ -163,6 +163,38 @@ export default function AdminDashboard() {
     }
   }
 
+  const handleResetGame = async () => {
+    const confirmed = window.confirm(
+      '⚠️ WARNING: This will permanently delete ALL teams, investments, and non-admin users.\n\n' +
+      'Startups will be kept but their outcomes will be reset to PENDING.\n\n' +
+      'This action CANNOT be undone. Are you absolutely sure?'
+    )
+    
+    if (!confirmed) return
+
+    const doubleConfirm = window.confirm(
+      'Final confirmation: Type anything to confirm you want to reset the entire game.'
+    )
+
+    if (!doubleConfirm) return
+
+    try {
+      const response = await fetch('/api/admin/reset', {
+        method: 'POST',
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to reset game')
+      }
+
+      alert('✅ Game reset successfully! All teams and investments have been cleared.')
+      window.location.reload()
+    } catch (error) {
+      console.error('Error resetting game:', error)
+      alert('❌ Error resetting game. Please try again.')
+    }
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -181,7 +213,15 @@ export default function AdminDashboard() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8 text-[#34d399]">Admin Dashboard</h1>
+      <div className="flex justify-between items-center mb-8">
+        <h1 className="text-3xl font-bold text-[#34d399]">Admin Dashboard</h1>
+        <button
+          onClick={handleResetGame}
+          className="bg-[#ef4444] hover:bg-[#dc2626] text-white px-6 py-2 rounded-md font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#ef4444]/50"
+        >
+          🔄 Reset Game
+        </button>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div className="bg-[#0a2618]/80 backdrop-blur-sm rounded-lg shadow-md p-6 border border-[#10b981]/20">
@@ -334,4 +374,4 @@ export default function AdminDashboard() {
       </div>
     </div>
   )
-} 
+}
